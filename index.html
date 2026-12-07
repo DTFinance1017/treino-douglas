@@ -99,6 +99,19 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 [data-tema="seda"] #timer{background:var(--accent);color:#fff;border-bottom:1px solid #8a3a4b}
 [data-tema="seda"] #timer.fim{background:var(--mel);color:var(--ink)}
 [data-tema="seda"] :focus-visible{outline-color:var(--mel)}
+/* tema obra: 60% betume fosco (fundo e cartoes), 30% cinza reboco (topo, abas, cronometro, textos de apoio), 10% laranja capacete (destaques) */
+:root[data-tema="obra"]{--bg:#1d1a18;--surface:#282422;--ink:#ebe8e3;--muted:#b8b3ab;--line:#4a4541;--accent:#f26a1b;--accent-ink:#1d1a18;--good:#f26a1b;--warn:#ffb27a;--reboco:#b8b3ab;--betume:#1d1a18;color-scheme:dark}
+[data-tema="obra"] header.top{background:var(--reboco);color:var(--betume);margin:0 -16px 4px;padding:20px 16px 16px}
+[data-tema="obra"] header.top .sub{color:#3d3835}
+[data-tema="obra"] header.top .pill{border-color:var(--betume);color:var(--betume)}
+[data-tema="obra"] .hbtn{border-color:#5c5651;color:var(--betume)}
+[data-tema="obra"] nav.tabs{background:var(--reboco);border-top-color:var(--reboco)}
+[data-tema="obra"] nav.tabs button{color:#4f4945}
+[data-tema="obra"] nav.tabs button[aria-current="page"]{color:var(--betume);border-top-color:var(--accent)}
+[data-tema="obra"] .row.done .ok{color:var(--betume)}
+[data-tema="obra"] .pill.run{border-color:var(--accent);color:var(--accent)}
+[data-tema="obra"] #timer{background:var(--reboco);color:var(--betume)}
+[data-tema="obra"] #timer.fim{background:var(--accent);color:var(--betume)}
 </style>
 </head>
 <body>
@@ -316,7 +329,7 @@ tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(
 /* ---------- Navegação ---------- */
 function render(){status();const tm=sess&&perfil?tema:'';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
   document.getElementById('acoes').innerHTML=!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>';
-  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':'#1f44d1';document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':(tm==='obra'?'#b8b3ab':'#1f44d1');document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
   if(!perfil){timer(0);rPerfil();return}
   if(cur&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
