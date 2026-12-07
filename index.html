@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Treino Douglas</title>
+<title>Treino</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Treino">
@@ -85,7 +85,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Treino Douglas</h1>
+    <h1 id="tit">Treino</h1>
     <div class="sub" id="hoje"></div>
     <div><span class="pill" id="modo">Conectando</span></div>
   </header>
@@ -110,14 +110,14 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 /* ---------- Supabase ---------- */
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]);
+let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),PESSOAS=[];
 let LETRAS=Object.keys(FICHA),online=false,carregando=false;
 const TIPO={aq:'Aquecimento',rec:'Reconhecimento',val:'Válida',reg:'Série'};
 
 async function authCall(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(function(){return {}});if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('Erro '+r.status));e.status=r.status;throw e}return j}
 function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user?j.user.email:(sess?sess.email:'')};LS.set('td-sess',sess)}
-function sair(){sess=null;logs=[];fila=[];LS.del('td-sess');LS.del('td-logs');LS.del('td-fila');cur=null;view='treino';render()}
+function sair(){sess=null;logs=[];fila=[];perfil=null;FICHA={};LETRAS=[];LS.del('td-sess');LS.del('td-logs');LS.del('td-fila');LS.del('td-perfil');LS.del('td-ficha');cur=null;view='treino';render()}
 let refreshing=null;
 async function token(){if(!sess)throw new Error('sem sessão');
   if(Date.now()>sess.exp){if(!refreshing)refreshing=authCall('token?grant_type=refresh_token',{refresh_token:sess.rt}).then(setSess).finally(function(){refreshing=null});
@@ -132,8 +132,11 @@ function toLocal(r){return {id:[r.data,r.treino_letra,r.exercicio_id,r.serie_ord
 function ord(a,b){return a.ordem-b.ordem}
 async function carregar(){if(carregando||!sess)return;carregando=true;status();
   try{
-    const tr=await api('GET','treinos?select=letra,nome,ordem,fichas!inner(ativa),treino_exercicios(ordem,exercicios(id,nome,video_url),series_plano(ordem,tipo,reps_alvo,nota,tecnica,descanso_seg))&fichas.ativa=eq.true&order=ordem');
-    const F={};tr.forEach(function(t){F[t.letra]={nome:t.nome,ex:t.treino_exercicios.sort(ord).map(function(te){return {id:te.exercicios.id,nome:te.exercicios.nome,video:te.exercicios.video_url||'',
+    const pf=await api('GET','perfis?select=pessoa');
+    if(!pf.length){PESSOAS=(await api('GET','fichas?select=pessoa&ativa=eq.true&order=id')).map(function(f){return f.pessoa});perfil=null;LS.del('td-perfil');online=true;carregando=false;status();return}
+    perfil=pf[0].pessoa;LS.set('td-perfil',perfil);
+    const tr=await api('GET','treinos?select=letra,nome,ordem,fichas!inner(ativa,pessoa),treino_exercicios(ordem,video_url,exercicios(id,nome,video_url),series_plano(ordem,tipo,reps_alvo,nota,tecnica,descanso_seg))&fichas.ativa=eq.true&fichas.pessoa=eq.'+encodeURIComponent(perfil)+'&order=ordem');
+    const F={};tr.forEach(function(t){F[t.letra]={nome:t.nome,ex:t.treino_exercicios.sort(ord).map(function(te){return {id:te.exercicios.id,nome:te.exercicios.nome,video:te.video_url||te.exercicios.video_url||'',
       series:te.series_plano.sort(ord).map(function(s){return {t:s.tipo,reps:s.reps_alvo,nota:s.nota||'',tec:s.tecnica||'',d:s.descanso_seg}})}})}});
     FICHA=F;LETRAS=Object.keys(F);LS.set('td-ficha',F);
     const xs=await api('GET','exercicios?select=id,nome');NOMES={};xs.forEach(function(x){NOMES[x.id]=x.nome});LS.set('td-nomes',NOMES);
@@ -177,8 +180,17 @@ function rLogin(msg){main.innerHTML='<h2>Entrar</h2><form class="card form" id="
   '<div class="msg" id="lmsg">'+esc(msg||'')+'</div><button type="submit" class="btn pri" data-m="entrar">Entrar</button><button type="submit" class="btn" data-m="criar">Criar conta</button></form>'}
 async function entrar(modo){const email=document.getElementById('email').value.trim(),senha=document.getElementById('senha').value,m=document.getElementById('lmsg');m.textContent='Aguarde...';
   try{const j=await authCall(modo==='criar'?'signup':'token?grant_type=password',{email:email,password:senha});
-    if(j.access_token){setSess(j);render();await carregar();render()}else{m.textContent='Conta criada. Abra o link de confirmação enviado para '+email+' e depois toque em Entrar.'}
+    if(j.access_token){setSess(j);const c=carregar();render();await c;render()}else{m.textContent='Conta criada. Abra o link de confirmação enviado para '+email+' e depois toque em Entrar.'}
   }catch(e){m.textContent=/invalid login/i.test(e.message)?'E-mail ou senha incorretos.':(/not confirmed/i.test(e.message)?'Confirme o e-mail pelo link enviado antes de entrar.':(/already registered/i.test(e.message)?'Esse e-mail já tem conta. Toque em Entrar.':'Não foi possível entrar: '+e.message))}}
+
+/* ---------- Perfil ---------- */
+function rPerfil(){main.innerHTML='<h2>Quem está treinando?</h2>'+(PESSOAS.length?PESSOAS.map(function(p){return '<button type="button" class="card tcard" data-pessoa="'+esc(p)+'"><span class="letra">'+esc(p.charAt(0))+'</span><span><h3>'+esc(p)+'</h3><span class="sub">Abrir a ficha de '+esc(p)+'</span></span></button>'}).join(''):
+  '<div class="card"><b>'+(carregando?'Carregando as fichas...':'Sem conexão.')+'</b><div class="sub">'+(carregando?'':'É preciso internet para escolher a ficha.')+'</div></div>')+
+  '<div class="msg" id="pmsg"></div>'}
+async function escolher(p){const m=document.getElementById('pmsg');m.textContent='Aguarde...';
+  try{await api('POST','perfis?on_conflict=user_id',{pessoa:p},'resolution=merge-duplicates,return=minimal');perfil=p;LS.set('td-perfil',p);FICHA={};LETRAS=[];LS.del('td-ficha');cur=null;view='treino';render();await carregar();render()}
+  catch(e){m.textContent='Não foi possível salvar a escolha. Confira a conexão e tente de novo.'}}
+async function trocar(){try{PESSOAS=(await api('GET','fichas?select=pessoa&ativa=eq.true&order=id')).map(function(f){return f.pessoa});perfil=null;cur=null;render()}catch(e){}}
 
 /* ---------- Treino ---------- */
 function rHome(){if(!LETRAS.length){main.innerHTML='<div class="card"><b>'+(carregando?'Carregando a ficha...':'Sem conexão.')+'</b><div class="sub">'+(carregando?'':'Na primeira vez o app precisa de internet para baixar a ficha.')+'</div></div>';return}
@@ -267,7 +279,7 @@ function rFicha(){main.innerHTML='<h2>Ficha de treino</h2><div class="card"><dl>
   '<div><dt>Cluster</dt><dd>Série dividida em blocos de 5 reps, com 10 s de descanso entre os blocos.</dd></div>'+
   '<div><dt>Rest n pause</dt><dd>Repetições até a falha, 10 s de descanso e de novo até a falha.</dd></div>'+
   '<div><dt>Drop set</dt><dd>Repetições até a falha, baixar 20% da carga e seguir até a falha de novo.</dd></div></dl></div>'+
-  '<div class="card bar"><span class="sub">Conta: '+esc(sess.email||'')+'</span><button type="button" class="btn" data-sair="1">Sair</button></div>'}
+  '<div class="card bar"><span class="sub">Conta: '+esc(sess.email||'')+'</span><span class="bar"><button type="button" class="btn" data-trocar="1">Trocar ficha</button><button type="button" class="btn" data-sair="1">Sair</button></span></div>'}
 
 /* ---------- Cronômetro ---------- */
 const tb=document.getElementById('timer'),tc=document.getElementById('tclock');let tEnd=0,tInt=null,actx=null;
@@ -279,7 +291,8 @@ function tick(){const r=Math.max(0,Math.ceil((tEnd-Date.now())/1000));tc.textCon
 tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(b)timer(+b.dataset.t)});
 
 /* ---------- Navegação ---------- */
-function render(){status();nav.hidden=!sess;if(!sess){timer(0);rLogin();return}
+function render(){status();document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+  if(!perfil){timer(0);rPerfil();return}
   if(cur&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(view==='treino'){if(cur)rSessao();else rHome()}else if(view==='evolucao')rEvo();else rFicha();window.scrollTo(0,0)}
@@ -289,12 +302,14 @@ main.addEventListener('click',function(ev){const m=ev.target.closest('[data-m]')
   const o=ev.target.closest('[data-open]');if(o){cur=o.dataset.open;render();return}
   if(ev.target.closest('[data-back]')){cur=null;render();return}
   if(ev.target.closest('[data-sair]')){sair();return}
+  if(ev.target.closest('[data-trocar]')){trocar();return}
+  const pe=ev.target.closest('[data-pessoa]');if(pe){escolher(pe.dataset.pessoa);return}
   const k=ev.target.closest('[data-ok]');if(k)salvar(k.dataset.ok)});
 main.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target.id==='flogin')entrar(modoLogin)});
 main.addEventListener('input',function(ev){const k=ev.target.dataset.p;if(!k)return;const d=document.getElementById('d-'+k);if(!d)return;const v=parseFloat(ev.target.value);d.textContent=isNaN(v)||v<=0?'':'Drop: '+num(drop(v))+' kg'});
 main.addEventListener('change',function(ev){if(ev.target.id==='sel-ex'){selEx=+ev.target.value;rEvo()}});
-render();
-if(sess)carregar().then(function(){if(!(view==='treino'&&cur))render()});
+const c0=sess?carregar():null;render();
+if(c0)c0.then(function(){if(!(view==='treino'&&cur))render()});
 </script>
 </body>
 </html>
