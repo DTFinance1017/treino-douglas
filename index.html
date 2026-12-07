@@ -81,6 +81,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 .form label{font-size:13px;color:var(--muted)}
 .msg{font-size:14px;color:var(--warn)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg.duas{grid-template-columns:1fr 1fr}
 .seg button{background:var(--surface);border:0;padding:10px;font-weight:600}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .xrow{display:grid;grid-template-columns:1fr 70px auto;gap:10px;align-items:center;padding:9px 0;border:0;border-top:1px solid var(--line);width:100%;background:none;text-align:left}
@@ -182,7 +183,7 @@ details.card>summary{cursor:pointer}
 
 <script>
 /* ---------- Supabase ---------- */
-const VERSAO='07/12/2026 11h';
+const VERSAO='07/12/2026 11h30';
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),pesos=LS.get('td-pesos',[]),cardios=LS.get('td-cardio',[]),plano=LS.get('td-plano',null),refs=LS.get('td-refs',[]),planosOutros=LS.get('td-planos-outros',[]),PESSOAS=LS.get('td-pessoas',[]);
@@ -203,7 +204,7 @@ async function api(method,path,body,prefer){const t=await token();const h={apike
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
   return r.json().catch(function(){return null})}
 
-function limparExtras(){cardios=[];plano=null;refs=[];planosOutros=[];LS.del('td-planos-outros');LS.del('td-cardio');LS.del('td-plano');LS.del('td-refs')}
+function limparExtras(){dietaVer='';cardios=[];plano=null;refs=[];planosOutros=[];LS.del('td-planos-outros');LS.del('td-cardio');LS.del('td-plano');LS.del('td-refs')}
 function toLocal(r){return {id:[r.data,r.treino_letra,r.exercicio_id,r.serie_ordem-1].join('|'),data:r.data,treino:r.treino_letra,ex:r.exercicio_id,si:r.serie_ordem-1,tipo:r.tipo,peso:Number(r.peso),reps:r.reps}}
 function ord(a,b){return a.ordem-b.ordem}
 async function carregar(){if(carregando||!sess)return;carregando=true;status();
@@ -347,10 +348,15 @@ async function apagarCardio(id){try{await api('DELETE','cardio?id=eq.'+encodeURI
   catch(e){rCardio('Não foi possível apagar. Confira a conexão e tente de novo.')}}
 
 /* ---------- Alimentação ---------- */
-let diaAl='';
+let diaAl='',dietaVer='';
 function rAlim(msg){const h=hoje();if(!diaAl||diaAl>h)diaAl=h;const dia=refs.filter(function(r){return r.data===diaAl}),ms=plano?plano.plano_refeicoes:[];
   const feitas=ms.filter(function(m){return dia.some(function(r){return r.refeicao===m.nome})}).length;
-  let html='<h2>Alimentação</h2><div class="card bar"><button type="button" class="btn" data-dia="-1" aria-label="Dia anterior">◀</button><span style="text-align:center"><b>'+(diaAl===h?'Hoje, ':'')+br(diaAl)+'</b>'+
+  const outro=planosOutros.find(function(o){return o.pessoa===dietaVer});
+  const seg=planosOutros.length?'<div class="seg duas">'+[perfil].concat(planosOutros.map(function(o){return o.pessoa})).map(function(n){return '<button type="button" data-dieta="'+esc(n)+'" aria-pressed="'+((outro?outro.pessoa:perfil)===n)+'">Dieta '+esc(n)+'</button>'}).join('')+'</div>':'';
+  if(outro){main.innerHTML='<h2>Alimentação</h2>'+seg+'<div class="card"><h3>Dieta '+esc(outro.pessoa)+'</h3><div class="sub">Somente para consulta. Os registros de refeição ficam na dieta de cada um.</div><div class="sub" style="margin-top:6px">'+
+    [outro.kcal?num(outro.kcal)+' kcal':'',outro.proteina?outro.proteina+' g de proteína':'',outro.carbo?outro.carbo+' g de carboidrato':'',outro.gordura?outro.gordura+' g de gordura':''].filter(Boolean).join(' · ')+'</div>'+(outro.obs?'<div class="sub">'+esc(outro.obs)+'</div>':'')+'</div>'+
+    outro.plano_refeicoes.map(function(m){return '<section class="card"><h3>'+esc(m.nome)+'</h3><ul class="itens">'+m.itens.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></section>'}).join('');return}
+  let html='<h2>Alimentação</h2>'+seg+'<div class="card bar"><button type="button" class="btn" data-dia="-1" aria-label="Dia anterior">◀</button><span style="text-align:center"><b>'+(diaAl===h?'Hoje, ':'')+br(diaAl)+'</b>'+
    (ms.length?'<span class="sub" style="display:block">'+feitas+' de '+ms.length+' refeições registradas</span>':'')+'</span><button type="button" class="btn" data-dia="1" aria-label="Dia seguinte"'+(diaAl>=h?' disabled':'')+'>▶</button></div><div class="msg" id="almsg">'+esc(msg||'')+'</div>';
   if(plano){html+='<div class="card"><h3>Meta do dia</h3><div class="sub">'+[plano.kcal?num(plano.kcal)+' kcal':'',plano.proteina?plano.proteina+' g de proteína':'',plano.carbo?plano.carbo+' g de carboidrato':'',plano.gordura?plano.gordura+' g de gordura':''].filter(Boolean).join(' · ')+'</div>'+(plano.obs?'<div class="sub">'+esc(plano.obs)+'</div>':'')+'</div>';
     ms.forEach(function(m){const f=dia.find(function(r){return r.refeicao===m.nome});
@@ -360,9 +366,6 @@ function rAlim(msg){const h=hoje();if(!diaAl||diaAl>h)diaAl=h;const dia=refs.fil
   const nomes=ms.map(function(m){return m.nome}),ex=dia.filter(function(r){return nomes.indexOf(r.refeicao)<0});
   html+='<form class="card form" id="fref"><h3>'+(plano?'Refeição fora do plano':'Registrar refeição')+'</h3><label for="rf-desc">O que comi</label><input id="rf-desc" type="text" maxlength="300" required><button type="submit" class="btn'+(plano?'':' pri')+'">Registrar</button>'+
    ex.map(function(r){return '<div class="hist"><span>'+esc(r.descricao||r.refeicao)+'</span><span><button type="button" class="del" data-delref="'+esc(r.id)+'" aria-label="Apagar registro">×</button></span></div>'}).join('')+'</form>';
-  planosOutros.forEach(function(o){html+='<details class="card" open><summary><h3 style="display:inline">Dieta '+esc(o.pessoa)+'</h3> <span class="sub">somente para consulta</span></summary><div class="sub" style="margin-top:8px">'+
-    [o.kcal?num(o.kcal)+' kcal':'',o.proteina?o.proteina+' g de proteína':'',o.carbo?o.carbo+' g de carboidrato':'',o.gordura?o.gordura+' g de gordura':''].filter(Boolean).join(' · ')+'</div>'+(o.obs?'<div class="sub">'+esc(o.obs)+'</div>':'')+
-    o.plano_refeicoes.map(function(m){return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><b>'+esc(m.nome)+'</b><ul class="itens">'+m.itens.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'}).join('')+'</details>'});
   html+='<div class="card"><h3>Últimos 7 dias</h3>'+[0,1,2,3,4,5,6].map(function(i){const d=addDias(h,-i),rs=refs.filter(function(r){return r.data===d}),np=rs.filter(function(r){return nomes.indexOf(r.refeicao)>=0}).length,fo=rs.length-np;
     return '<div class="hist"><span>'+br(d)+'</span><span>'+(ms.length?np+' de '+ms.length+' do plano':rs.length+(rs.length===1?' refeição':' refeições'))+(ms.length&&fo?', '+fo+' fora':'')+'</span></div>'}).join('')+'</div>';
   main.innerHTML=html}
@@ -524,6 +527,7 @@ main.addEventListener('click',function(ev){const m=ev.target.closest('[data-m]')
   if(ev.target.closest('[data-cardio]')){cur='__cardio';render();return}
   const ct=ev.target.closest('[data-ctipo]');if(ct){cTipo=ct.dataset.ctipo;main.querySelectorAll('[data-ctipo]').forEach(function(c){c.setAttribute('aria-pressed',String(c===ct))});return}
   const dc=ev.target.closest('[data-delcardio]');if(dc){apagarCardio(dc.dataset.delcardio);return}
+  const dt=ev.target.closest('[data-dieta]');if(dt){dietaVer=dt.dataset.dieta;rAlim();window.scrollTo(0,0);return}
   const dd=ev.target.closest('[data-dia]');if(dd){diaAl=addDias(diaAl,+dd.dataset.dia);rAlim();return}
   const ro=ev.target.closest('[data-refok]');if(ro){const mm=plano.plano_refeicoes.find(function(x){return x.ordem===+ro.dataset.refok});regRef(mm.nome,null,true);return}
   const rdf=ev.target.closest('[data-refdif]');if(rdf){const mm=plano.plano_refeicoes.find(function(x){return x.ordem===+rdf.dataset.refdif}),tx=document.getElementById('rd-'+rdf.dataset.refdif).value.trim();if(!tx){document.getElementById('almsg').textContent='Escreva o que você comeu no lugar antes de registrar.';return}regRef(mm.nome,tx,false);return}
