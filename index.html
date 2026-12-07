@@ -100,6 +100,7 @@ ul.itens li{padding:2px 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .acts input{flex:1;min-width:140px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .tcard .letra.cardio{color:#e0102a}
+details.card>summary{cursor:pointer}
 .hbtn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px}
 #acoes{gap:6px}
 /* tema seda (esposa): 60% branco frasco (fundo e cartoes), 30% verde vetiver (topo, abas, titulos, cronometro), 10% rosa peonia (destaques) */
@@ -183,7 +184,7 @@ ul.itens li{padding:2px 0}
 /* ---------- Supabase ---------- */
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),pesos=LS.get('td-pesos',[]),cardios=LS.get('td-cardio',[]),plano=LS.get('td-plano',null),refs=LS.get('td-refs',[]),PESSOAS=LS.get('td-pessoas',[]);
+let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),pesos=LS.get('td-pesos',[]),cardios=LS.get('td-cardio',[]),plano=LS.get('td-plano',null),refs=LS.get('td-refs',[]),planosOutros=LS.get('td-planos-outros',[]),PESSOAS=LS.get('td-pessoas',[]);
 let LETRAS=Object.keys(FICHA),online=false,carregando=false;
 const TIPO={aq:'Aquecimento',rec:'Reconhecimento',val:'Válida',reg:'Série'};
 
@@ -201,7 +202,7 @@ async function api(method,path,body,prefer){const t=await token();const h={apike
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
   return r.json().catch(function(){return null})}
 
-function limparExtras(){cardios=[];plano=null;refs=[];LS.del('td-cardio');LS.del('td-plano');LS.del('td-refs')}
+function limparExtras(){cardios=[];plano=null;refs=[];planosOutros=[];LS.del('td-planos-outros');LS.del('td-cardio');LS.del('td-plano');LS.del('td-refs')}
 function toLocal(r){return {id:[r.data,r.treino_letra,r.exercicio_id,r.serie_ordem-1].join('|'),data:r.data,treino:r.treino_letra,ex:r.exercicio_id,si:r.serie_ordem-1,tipo:r.tipo,peso:Number(r.peso),reps:r.reps}}
 function ord(a,b){return a.ordem-b.ordem}
 async function carregar(){if(carregando||!sess)return;carregando=true;status();
@@ -221,6 +222,7 @@ async function carregar(){if(carregando||!sess)return;carregando=true;status();
     cardios=await api('GET','cardio?select=id,data,tipo,meta_min,realizado_min,fc_media'+pe+'&order=data,created_at');LS.set('td-cardio',cardios);
     const pls=await api('GET','planos_alimentares?select=nome,kcal,proteina,carbo,gordura,obs,plano_refeicoes(ordem,nome,itens)&ativa=eq.true'+pe+'&order=id.desc&limit=1');
     plano=pls.length?pls[0]:null;if(plano)plano.plano_refeicoes.sort(ord);LS.set('td-plano',plano);
+    planosOutros=await api('GET','planos_alimentares?select=pessoa,kcal,proteina,carbo,gordura,obs,plano_refeicoes(ordem,nome,itens)&ativa=eq.true&pessoa=neq.'+encodeURIComponent(perfil)+'&order=id');planosOutros.forEach(function(x){x.plano_refeicoes.sort(ord)});LS.set('td-planos-outros',planosOutros);
     refs=await api('GET','refeicoes_feitas?select=id,data,refeicao,descricao,no_plano'+pe+'&data=gte.'+addDias(hoje(),-60)+'&order=data,created_at');LS.set('td-refs',refs);
     online=true;await flush();
     if(!fila.length){let all=[],off=0;for(;;){const p=await api('GET','registros?select=data,treino_letra,exercicio_id,serie_ordem,tipo,peso,reps&pessoa=eq.'+encodeURIComponent(perfil)+'&order=data,id&limit=1000&offset='+off);all=all.concat(p);if(p.length<1000)break;off+=1000}
@@ -357,6 +359,9 @@ function rAlim(msg){const h=hoje();if(!diaAl||diaAl>h)diaAl=h;const dia=refs.fil
   const nomes=ms.map(function(m){return m.nome}),ex=dia.filter(function(r){return nomes.indexOf(r.refeicao)<0});
   html+='<form class="card form" id="fref"><h3>'+(plano?'Refeição fora do plano':'Registrar refeição')+'</h3><label for="rf-desc">O que comi</label><input id="rf-desc" type="text" maxlength="300" required><button type="submit" class="btn'+(plano?'':' pri')+'">Registrar</button>'+
    ex.map(function(r){return '<div class="hist"><span>'+esc(r.descricao||r.refeicao)+'</span><span><button type="button" class="del" data-delref="'+esc(r.id)+'" aria-label="Apagar registro">×</button></span></div>'}).join('')+'</form>';
+  planosOutros.forEach(function(o){html+='<details class="card" open><summary><h3 style="display:inline">Dieta '+esc(o.pessoa)+'</h3> <span class="sub">somente para consulta</span></summary><div class="sub" style="margin-top:8px">'+
+    [o.kcal?num(o.kcal)+' kcal':'',o.proteina?o.proteina+' g de proteína':'',o.carbo?o.carbo+' g de carboidrato':'',o.gordura?o.gordura+' g de gordura':''].filter(Boolean).join(' · ')+'</div>'+(o.obs?'<div class="sub">'+esc(o.obs)+'</div>':'')+
+    o.plano_refeicoes.map(function(m){return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><b>'+esc(m.nome)+'</b><ul class="itens">'+m.itens.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'}).join('')+'</details>'});
   html+='<div class="card"><h3>Últimos 7 dias</h3>'+[0,1,2,3,4,5,6].map(function(i){const d=addDias(h,-i),rs=refs.filter(function(r){return r.data===d}),np=rs.filter(function(r){return nomes.indexOf(r.refeicao)>=0}).length,fo=rs.length-np;
     return '<div class="hist"><span>'+br(d)+'</span><span>'+(ms.length?np+' de '+ms.length+' do plano':rs.length+(rs.length===1?' refeição':' refeições'))+(ms.length&&fo?', '+fo+' fora':'')+'</span></div>'}).join('')+'</div>';
   main.innerHTML=html}
