@@ -182,6 +182,7 @@ details.card>summary{cursor:pointer}
 
 <script>
 /* ---------- Supabase ---------- */
+const VERSAO='07/12/2026 11h';
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),pesos=LS.get('td-pesos',[]),cardios=LS.get('td-cardio',[]),plano=LS.get('td-plano',null),refs=LS.get('td-refs',[]),planosOutros=LS.get('td-planos-outros',[]),PESSOAS=LS.get('td-pessoas',[]);
@@ -478,7 +479,7 @@ function rFicha(){main.innerHTML='<h2>Ficha de treino</h2><div class="card"><dl>
   '<div><dt>Cluster</dt><dd>Série dividida em blocos de 5 reps, com 10 s de descanso entre os blocos.</dd></div>'+
   '<div><dt>Rest n pause</dt><dd>Repetições até a falha, 10 s de descanso e de novo até a falha.</dd></div>'+
   '<div><dt>Drop set</dt><dd>Repetições até a falha, baixar 20% da carga e seguir até a falha de novo.</dd></div></dl></div>'+
-  '<div class="card bar"><span class="sub">Conta: '+esc(sess.email||'')+'</span><span class="bar"><button type="button" class="btn" data-trocar="1">Trocar ficha</button><button type="button" class="btn" data-sair="1">Sair</button></span></div>'}
+  '<div class="card bar"><span class="sub">Conta: '+esc(sess.email||'')+'<br>Versão do app: '+VERSAO+'</span><span class="bar"><button type="button" class="btn" data-trocar="1">Trocar ficha</button><button type="button" class="btn" data-sair="1">Sair</button></span></div>'}
 
 /* ---------- Cronômetro (um por pessoa, independentes) ---------- */
 const tb=document.getElementById('timer'),tc=document.getElementById('tclock'),TM={};let tInt=null,actx=null;
@@ -495,9 +496,18 @@ function timer(sec,manter){if(!perfil)return;if(!sec){delete TM[perfil];pinta();
 tb.addEventListener('click',function(ev){const b=ev.target.closest('button'),t=TM[perfil];if(!b||!t)return;const a=b.dataset.a;
   if(a==='x')timer(0);else if(a==='re')timer(t.dur||40);else{const r=(t.fim?0:Math.max(0,Math.ceil((t.end-Date.now())/1000)))+(+a);if(r<=0){t.end=Date.now();if(!t.fim){t.fim=true}pinta()}else timer(r,true)}});
 
+/* ---------- Sincronizar e atualizar ---------- */
+let ultSync=Date.now();
+async function atualizar(){const m=document.getElementById('modo');m.textContent='Sincronizando...';await flush();
+  if(fila.length){m.textContent='Sem conexão: '+fila.length+(fila.length>1?' séries aguardando':' série aguardando')+'. Tente de novo com internet';return}
+  try{await fetch(location.pathname,{cache:'reload'})}catch(e){m.textContent='Sem conexão. Tente de novo com internet';return}
+  location.replace(location.pathname+'?v='+Date.now())}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!sess||Date.now()-ultSync<60000)return;ultSync=Date.now();
+  carregar().then(function(){if((view==='treino'&&!cur)||view==='ficha')render()})});
+
 /* ---------- Navegação ---------- */
 function render(){status();const tm=sess&&perfil?tema:'entrada';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
-  document.getElementById('acoes').innerHTML=!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>';
+  document.getElementById('acoes').innerHTML='<button type="button" class="hbtn" data-atualizar="1">↻ Atualizar</button>'+(!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>');
   const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#414838':(tm==='obra'?'#34477a':(tm==='entrada'?'#1c1f22':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){for(const k in TM)delete TM[k];pinta();rLogin();return}
   if(!perfil){pinta();rPerfil();return}
   if(cur&&cur!=='__cardio'&&!FICHA[cur])cur=null;
@@ -524,7 +534,7 @@ main.addEventListener('click',function(ev){const m=ev.target.closest('[data-m]')
   const md=ev.target.closest('[data-modo]');if(md){evoModo=md.dataset.modo;rEvo();return}
   const xr=ev.target.closest('[data-ex]');if(xr){selEx=+xr.dataset.ex;evoModo='ex';rEvo();window.scrollTo(0,0);return}
   const k=ev.target.closest('[data-ok]');if(k)salvar(k.dataset.ok)});
-document.getElementById('acoes').addEventListener('click',function(ev){if(ev.target.closest('[data-sair]')){sair();return}const pe=ev.target.closest('[data-pessoa]');if(pe)escolher(pe.dataset.pessoa)});
+document.getElementById('acoes').addEventListener('click',function(ev){if(ev.target.closest('[data-atualizar]')){atualizar();return}if(ev.target.closest('[data-sair]')){sair();return}const pe=ev.target.closest('[data-pessoa]');if(pe)escolher(pe.dataset.pessoa)});
 main.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target.id==='flogin')entrar(modoLogin);else if(ev.target.id==='fpeso')salvarPeso();else if(ev.target.id==='fcardio')salvarCardio();else if(ev.target.id==='fref'){const tx=document.getElementById('rf-desc').value.trim();if(tx)regRef('Extra',tx,false)}});
 main.addEventListener('input',function(ev){const k=ev.target.dataset.p;if(!k)return;const d=document.getElementById('d-'+k);if(!d)return;const v=parseFloat(ev.target.value);d.textContent=isNaN(v)||v<=0?'':'Drop: '+num(drop(v))+' kg'});
 main.addEventListener('change',function(ev){if(ev.target.id==='sel-ex'){selEx=+ev.target.value;rEvo()}});
