@@ -126,6 +126,18 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 [data-tema="obra"] .pill.run{border-color:var(--accent);color:var(--accent)}
 [data-tema="obra"] #timer{background:var(--reboco);color:var(--betume)}
 [data-tema="obra"] #timer.fim{background:var(--accent);color:var(--betume)}
+/* tema entrada (login e escolha de ficha): 50% linho cru (fundo e cartoes), 30% azul vitrola (topo, titulos, contornos), 20% coral agulha (botao principal, faixa, destaques) */
+:root[data-tema="entrada"]{--bg:#eae1d0;--surface:#f4eee2;--ink:#22384a;--muted:#5b6a75;--line:#d2c7b2;--accent:#2b5876;--accent-ink:#ffffff;--good:#2b5876;--warn:#b0402c;--coral:#ef6f5b;color-scheme:light}
+[data-tema="entrada"] header.top{background:var(--accent);color:#fff;margin:0 -16px 4px;padding:40px 16px 30px;border-bottom:10px solid var(--coral)}
+[data-tema="entrada"] header.top .sub{color:#d6e1e9}
+[data-tema="entrada"] header.top .pill{border-color:var(--coral);color:#fff}
+[data-tema="entrada"] .hbtn{border-color:#9db4c4;color:#fff}
+[data-tema="entrada"] h2,[data-tema="entrada"] h3{color:var(--accent)}
+[data-tema="entrada"] .btn.pri{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+[data-tema="entrada"] .btn{border-color:var(--accent);color:var(--accent)}
+[data-tema="entrada"] .letra{color:var(--coral)}
+[data-tema="entrada"] .form input{border-color:#b9c6cf;background:#fbf8f1}
+[data-tema="entrada"] :focus-visible{outline-color:var(--coral)}
 </style>
 </head>
 <body>
@@ -264,8 +276,8 @@ function rSessao(){const t=FICHA[cur],h=hoje();
       html+='<div class="row'+(g?' done':'')+'" id="r-'+ei+'-'+si+'"><div class="lab"><b>'+(si+1)+'. '+esc(TIPO[s.t]||s.t)+'</b> '+(s.tec?'<span class="pill tec" style="display:inline-block">'+esc(s.tec)+'</span>':'')+
        '<span>Meta: '+esc(s.reps)+' reps'+(s.nota?', '+esc(s.nota):'')+'</span>'+
        '<span>'+(u?'Última: '+num(u.peso)+' kg × '+u.reps+' ('+br(u.data)+')':'Sem registro anterior')+'</span>'+
-       (s.tec==='Dropset'?'<span id="d-'+ei+'-'+si+'">'+(g?'Drop: '+num(drop(g.peso))+' kg':'')+'</span>':'')+'</div>'+
-       '<input id="p-'+ei+'-'+si+'" type="number" inputmode="decimal" step="0.5" min="0" aria-label="Peso em kg" data-p="'+ei+'-'+si+'" placeholder="'+(u?u.peso:'kg')+'" value="'+(g?g.peso:'')+'">'+
+       (s.tec==='Dropset'?'<span id="d-'+ei+'-'+si+'">'+(g||u?'Drop: '+num(drop((g||u).peso))+' kg':'')+'</span>':'')+'</div>'+
+       '<input id="p-'+ei+'-'+si+'" type="number" inputmode="decimal" step="0.5" min="0" aria-label="Peso em kg" data-p="'+ei+'-'+si+'" placeholder="'+(u?u.peso:'kg')+'" value="'+(g?g.peso:(u?u.peso:''))+'">'+
        '<input id="n-'+ei+'-'+si+'" type="number" inputmode="numeric" step="1" min="1" aria-label="Repetições" placeholder="'+(u?u.reps:'reps')+'" value="'+(g?g.reps:'')+'">'+
        '<button type="button" class="ok" data-ok="'+ei+'-'+si+'" aria-label="Salvar série">'+(g?'✓':'OK')+'</button></div>'});
     html+='<div class="err" id="e-'+ei+'" hidden></div></section>'});
@@ -406,9 +418,9 @@ tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(
   if(a==='x')timer(0);else if(a==='re')timer(tDur||40);else{const r=Math.max(0,Math.ceil((tEnd-Date.now())/1000))+(+a);if(r<=0){tEnd=Date.now();tick()}else timer(r,true)}});
 
 /* ---------- Navegação ---------- */
-function render(){status();const tm=sess&&perfil?tema:'';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
+function render(){status();const tm=sess&&perfil?tema:'entrada';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
   document.getElementById('acoes').innerHTML=!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>';
-  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':(tm==='obra'?'#b8b3ab':'#1f44d1');document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':(tm==='obra'?'#b8b3ab':(tm==='entrada'?'#2b5876':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
   if(!perfil){timer(0);rPerfil();return}
   if(cur&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
