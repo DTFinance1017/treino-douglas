@@ -183,7 +183,7 @@ details.card>summary{cursor:pointer}
 
 <script>
 /* ---------- Supabase ---------- */
-const VERSAO='07/12/2026 11h30';
+const VERSAO='07/12/2026 12h';
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),pesos=LS.get('td-pesos',[]),cardios=LS.get('td-cardio',[]),plano=LS.get('td-plano',null),refs=LS.get('td-refs',[]),planosOutros=LS.get('td-planos-outros',[]),PESSOAS=LS.get('td-pessoas',[]);
@@ -303,22 +303,24 @@ function rSessao(){const t=FICHA[cur],h=hoje();
        '<span>Meta: '+esc(s.reps)+' reps'+(s.nota?', '+esc(s.nota):'')+'</span>'+
        '<span>'+(u?'Última: '+num(u.peso)+' kg × '+u.reps+' ('+br(u.data)+')':'Sem registro anterior')+'</span>'+
        (s.tec==='Dropset'?'<span id="d-'+ei+'-'+si+'">'+(g||u?'Drop: '+num(drop((g||u).peso))+' kg':'')+'</span>':'')+'</div>'+
-       '<input id="p-'+ei+'-'+si+'" type="number" inputmode="decimal" step="0.5" min="0" aria-label="Peso em kg" data-p="'+ei+'-'+si+'" placeholder="'+(u?u.peso:'kg')+'" value="'+(g?g.peso:(u?u.peso:''))+'">'+
+       '<input id="p-'+ei+'-'+si+'" type="text" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="Peso em kg" data-p="'+ei+'-'+si+'" placeholder="'+(u?fNum(u.peso):'kg')+'" value="'+(g?fNum(g.peso):(u?fNum(u.peso):''))+'">'+
        '<input id="n-'+ei+'-'+si+'" type="number" inputmode="numeric" step="1" min="1" aria-label="Repetições" placeholder="'+(u?u.reps:'reps')+'" value="'+(g?g.reps:'')+'">'+
        '<button type="button" class="ok" data-ok="'+ei+'-'+si+'" aria-label="Salvar série">'+(g?'✓':'OK')+'</button></div>'});
     html+='<div class="err" id="e-'+ei+'" hidden></div></section>'});
   main.innerHTML=html;upd()}
 const DESCS=[[0,'Da ficha'],[30,'30s'],[45,'45s'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']];
 function descPref(){return LS.get('td-desc-'+perfil,0)}
+function pNum(v){v=String(v).trim();return /^\d{1,4}([.,]\d{1,2})?$/.test(v)?parseFloat(v.replace(',','.')):NaN}
+function fNum(n){return String(n).replace('.',',')}
 function drop(p){return Math.round(p*0.8*2)/2}
 function upd(){const f=feitas(cur,hoje()),tt=total(cur);const pg=document.getElementById('pg');if(!pg)return;
   pg.textContent=f+' de '+tt+' séries';document.getElementById('pgbar').style.width=(100*f/tt)+'%'}
 function salvar(key){const p=key.split('-'),ei=+p[0],si=+p[1],e=FICHA[cur].ex[ei],s=e.series[si];
   const row=document.getElementById('r-'+key),pin=document.getElementById('p-'+key),nin=document.getElementById('n-'+key),btn=row.querySelector('.ok'),err=document.getElementById('e-'+ei);
   const id=[hoje(),cur,e.id,si].join('|'),i=logs.findIndex(function(x){return x.id===id});
-  const peso=parseFloat(pin.value),reps=parseInt(nin.value,10);err.hidden=true;
+  const peso=pNum(pin.value),reps=parseInt(nin.value,10);err.hidden=true;
   if(i>=0&&logs[i].peso===peso&&logs[i].reps===reps){const old=logs.splice(i,1)[0];enfileirar('del',old);row.classList.remove('done');btn.textContent='OK';upd();return}
-  if(isNaN(peso)||peso<0||peso>9999||isNaN(reps)||reps<1){err.textContent='Preencha peso e repetições da série '+(si+1)+' para salvar.';err.hidden=false;return}
+  if(isNaN(peso)||peso<0||peso>9999||isNaN(reps)||reps<1){err.textContent='Preencha peso e repetições da série '+(si+1)+' para salvar. O peso aceita vírgula, como 42,5.';err.hidden=false;return}
   const reg={id:id,data:hoje(),treino:cur,ex:e.id,si:si,tipo:s.t,peso:peso,reps:reps};
   if(i>=0)logs[i]=reg;else logs.push(reg);enfileirar('put',reg);row.classList.add('done');btn.textContent='✓';upd();timer(descPref()||s.d||40)}
 
@@ -414,7 +416,7 @@ function rEvo(){const seg='<h2>Evolução</h2><div class="seg"><button type="but
   if(evoModo==='semana')rSemanal(seg);else if(evoModo==='peso')rPeso(seg);else rPorEx(seg)}
 function dNeutro(a,b){const d=Math.round((a-b)*100)/100;return d>0?'▲ +'+num(d)+' kg':(d<0?'▼ '+num(d)+' kg':'= igual')}
 function rPeso(seg,msg){const h=hoje(),ps=pesos.slice().sort(function(a,b){return a.data<b.data?-1:1});
-  let html=seg+'<form class="card form" id="fpeso"><h3>Registrar peso corporal</h3><div class="pgrid"><div><label for="pc-kg">Peso (kg)</label><input id="pc-kg" type="number" inputmode="decimal" step="0.1" min="20" max="400" required></div>'+
+  let html=seg+'<form class="card form" id="fpeso"><h3>Registrar peso corporal</h3><div class="pgrid"><div><label for="pc-kg">Peso (kg)</label><input id="pc-kg" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="ex.: 72,3" required></div>'+
    '<div><label for="pc-data">Data</label><input id="pc-data" type="date" value="'+h+'" max="'+h+'" required></div></div><div class="sub">Uma pesagem por semana basta. Outra pesagem no mesmo dia substitui a anterior.</div><div class="msg" id="pcmsg">'+esc(msg||'')+'</div><button type="submit" class="btn pri">Salvar peso</button></form>';
   if(!ps.length){main.innerHTML=html+'<div class="card"><b>Sem pesagens ainda.</b><div class="sub">O gráfico aparece a partir do primeiro registro.</div></div>';return}
   const u=ps[ps.length-1],a=ps.length>1?ps[ps.length-2]:null,i=ps[0];
@@ -425,7 +427,7 @@ function rPeso(seg,msg){const h=hoje(),ps=pesos.slice().sort(function(a,b){retur
    '<div class="card"><h3>Pesagens</h3>'+ps.slice().reverse().slice(0,12).map(function(x){const k=ps.indexOf(x),p=k>0?ps[k-1]:null;
      return '<div class="hist"><span>'+br(x.data)+'</span><span>'+num(x.peso)+' kg'+(p?' <span class="sub">'+dNeutro(x.peso,p.peso)+'</span>':'')+'<button type="button" class="del" data-delpeso="'+x.data+'" aria-label="Apagar pesagem de '+br(x.data)+'">×</button></span></div>'}).join('')+'</div>';
   main.innerHTML=html}
-async function salvarPeso(){const kg=parseFloat(document.getElementById('pc-kg').value),d=document.getElementById('pc-data').value,m=document.getElementById('pcmsg');
+async function salvarPeso(){const kg=pNum(document.getElementById('pc-kg').value),d=document.getElementById('pc-data').value,m=document.getElementById('pcmsg');
   if(isNaN(kg)||kg<20||kg>400||!d||d>hoje()){m.textContent='Informe um peso entre 20 e 400 kg e uma data até hoje.';return}
   m.textContent='Salvando...';
   try{await api('POST','pesos_corporais?on_conflict=user_id,pessoa,data',{pessoa:perfil,data:d,peso:kg},'resolution=merge-duplicates,return=minimal');
@@ -540,7 +542,7 @@ main.addEventListener('click',function(ev){const m=ev.target.closest('[data-m]')
   const k=ev.target.closest('[data-ok]');if(k)salvar(k.dataset.ok)});
 document.getElementById('acoes').addEventListener('click',function(ev){if(ev.target.closest('[data-atualizar]')){atualizar();return}if(ev.target.closest('[data-sair]')){sair();return}const pe=ev.target.closest('[data-pessoa]');if(pe)escolher(pe.dataset.pessoa)});
 main.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target.id==='flogin')entrar(modoLogin);else if(ev.target.id==='fpeso')salvarPeso();else if(ev.target.id==='fcardio')salvarCardio();else if(ev.target.id==='fref'){const tx=document.getElementById('rf-desc').value.trim();if(tx)regRef('Extra',tx,false)}});
-main.addEventListener('input',function(ev){const k=ev.target.dataset.p;if(!k)return;const d=document.getElementById('d-'+k);if(!d)return;const v=parseFloat(ev.target.value);d.textContent=isNaN(v)||v<=0?'':'Drop: '+num(drop(v))+' kg'});
+main.addEventListener('input',function(ev){const k=ev.target.dataset.p;if(!k)return;const d=document.getElementById('d-'+k);if(!d)return;const v=pNum(ev.target.value);d.textContent=isNaN(v)||v<=0?'':'Drop: '+num(drop(v))+' kg'});
 main.addEventListener('change',function(ev){if(ev.target.id==='sel-ex'){selEx=+ev.target.value;rEvo()}});
 const c0=sess?carregar():null;render();
 if(c0)c0.then(function(){if(!(view==='treino'&&cur))render()});
