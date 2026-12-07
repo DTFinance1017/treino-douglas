@@ -121,20 +121,24 @@ ul.itens li{padding:2px 0}
 [data-tema="seda"] .letra{color:var(--mel)}
 [data-tema="seda"] .chip[aria-pressed="true"],[data-tema="seda"] .seg button[aria-pressed="true"]{background:var(--mel);border-color:var(--mel);color:#fff}
 [data-tema="seda"] .btn.pri{background:var(--mel);border-color:var(--mel);color:#fff}
-/* tema obra (Douglas): 60% grafite carvao #1C1F22 (fundo e cartoes), 30% branco polar #EDF0EE (topo, abas, cronometro, textos), 10% verde esmeralda #10B26C (destaques) */
-:root[data-tema="obra"]{--bg:#1c1f22;--surface:#262a2e;--ink:#edf0ee;--muted:#aab1ae;--line:#3c4247;--accent:#10b26c;--accent-ink:#06170f;--good:#10b26c;--warn:#ff9d8a;--reboco:#edf0ee;--betume:#1c1f22;color-scheme:dark}
-[data-tema="obra"] header.top{background:var(--reboco);color:var(--betume);margin:0 -16px 4px;padding:20px 16px 16px}
-[data-tema="obra"] header.top .sub{color:#4d5457}
-[data-tema="obra"] header.top .pill{border-color:var(--betume);color:var(--betume)}
-[data-tema="obra"] .hbtn{border-color:#8b9290;color:var(--betume)}
-[data-tema="obra"] nav.tabs{background:var(--reboco);border-top-color:var(--reboco)}
-[data-tema="obra"] nav.tabs button{color:#6b7275}
-[data-tema="obra"] nav.tabs button[aria-current="page"]{color:var(--betume);border-top-color:var(--accent)}
-[data-tema="obra"] .row.done .ok{color:var(--betume)}
-[data-tema="obra"] .pill.run{border-color:var(--accent);color:var(--accent)}
+/* tema obra (Douglas): 60% branco algodao (fundo e cartoes), 30% azul jeans (topo, abas, cronometro, titulos), 10% laranja tangerina #FF9F1C (destaques) */
+:root[data-tema="obra"]{--bg:#e4e5e8;--surface:#f2f3f5;--ink:#1d2540;--muted:#59617a;--line:#c9ccd4;--accent:#ff9f1c;--accent-ink:#2a1a00;--good:#b36500;--warn:#b36500;--jeans:#34477a;color-scheme:light}
+[data-tema="obra"] header.top{background:var(--jeans);color:#fff;margin:0 -16px 4px;padding:20px 16px 16px}
+[data-tema="obra"] header.top .sub{color:#d5dbec}
+[data-tema="obra"] header.top .pill{border-color:var(--accent);color:#fff}
+[data-tema="obra"] .hbtn{border-color:#8b98c0;color:#fff}
+[data-tema="obra"] h2,[data-tema="obra"] h3{color:var(--jeans)}
+[data-tema="obra"] a{color:var(--jeans)}
+[data-tema="obra"] .btn.pri{background:var(--jeans);border-color:var(--jeans);color:#fff}
+[data-tema="obra"] nav.tabs{background:var(--jeans);border-top-color:var(--jeans)}
+[data-tema="obra"] nav.tabs button{color:#b9c2dc}
+[data-tema="obra"] nav.tabs button[aria-current="page"]{color:#fff;border-top-color:var(--accent)}
+[data-tema="obra"] .prog i{background:var(--accent)}
+[data-tema="obra"] .row.done .ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+[data-tema="obra"] .row.done input{border-color:var(--accent)}
 [data-tema="obra"] .pill.tec{border-color:var(--muted);color:var(--muted)}
-[data-tema="obra"] #timer{background:var(--reboco);color:var(--betume)}
-[data-tema="obra"] #timer.fim{background:var(--accent);color:var(--betume)}
+[data-tema="obra"] #timer{background:var(--jeans);color:#fff}
+[data-tema="obra"] #timer.fim{background:var(--accent);color:var(--accent-ink)}
 /* tema entrada (login e escolha de ficha): 60% grafite carvao #1C1F22, 30% branco polar #EDF0EE (topo, cartao do formulario), 10% verde esmeralda #10B26C (botao principal, faixa, destaques) */
 :root[data-tema="entrada"]{--bg:#1c1f22;--surface:#edf0ee;--ink:#1c1f22;--muted:#565d60;--line:#c9cfcc;--accent:#10b26c;--accent-ink:#06170f;--good:#0b7d4c;--warn:#b0402c;color-scheme:dark}
 [data-tema="entrada"] header.top{color:#edf0ee;padding:40px 0 22px;border-bottom:4px solid var(--accent)}
@@ -280,7 +284,7 @@ function rHome(){if(!LETRAS.length){main.innerHTML='<div class="card"><b>'+(carr
     '<span class="meta"><span class="sub">'+t.ex.length+' exercícios, '+total(l)+' séries</span>'+
     (f?'<span class="pill run">Hoje: '+f+' de '+total(l)+'</span>':(l===px?'<span class="pill next">Próximo</span>':''))+
     '<span class="sub">'+(d?'Último: '+br(d):'Ainda sem registro')+'</span></span></span></button>'}).join('')+
-   (function(){const u=cardios.length?cardios[cardios.length-1]:null;return '<button type="button" class="card tcard" data-cardio="1"><span class="letra">♥</span><span><h3>Cardio</h3><span class="meta"><span class="sub">Bike, escada ou esteira</span><span class="sub">'+(u?'Último: '+br(u.data)+', '+esc(u.tipo)+', '+u.realizado_min+' min':'Ainda sem registro')+'</span></span></span></button>'})()}
+   (function(){const u=cardios.length?cardios[cardios.length-1]:null;return '<button type="button" class="card tcard" data-cardio="1"><span class="letra">♥\uFE0E</span><span><h3>Cardio</h3><span class="meta"><span class="sub">Bike, escada ou esteira</span><span class="sub">'+(u?'Último: '+br(u.data)+', '+esc(u.tipo)+', '+u.realizado_min+' min':'Ainda sem registro')+'</span></span></span></button>'})()}
 
 function rSessao(){const t=FICHA[cur],h=hoje();
   let html='<div class="bar"><button type="button" class="btn" data-back="1">Voltar</button><span class="sub" id="pg"></span></div>'+
@@ -485,7 +489,7 @@ tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(
 /* ---------- Navegação ---------- */
 function render(){status();const tm=sess&&perfil?tema:'entrada';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
   document.getElementById('acoes').innerHTML=!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>';
-  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#414838':(tm==='obra'?'#edf0ee':(tm==='entrada'?'#1c1f22':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#414838':(tm==='obra'?'#34477a':(tm==='entrada'?'#1c1f22':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
   if(!perfil){timer(0);rPerfil();return}
   if(cur&&cur!=='__cardio'&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
