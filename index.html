@@ -63,8 +63,8 @@ select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;ba
 .stat span{font-size:12px;color:var(--muted)}
 svg text{font:11px var(--fb);fill:var(--muted)}
 .hist{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.hist span:first-child{color:var(--muted);white-space:nowrap}
-.hist span:last-child{text-align:right}
+.hist>span:first-child{color:var(--muted);white-space:nowrap}
+.hist>span:last-child{text-align:right}
 .fl{margin:0;padding:0;list-style:none}
 .fl li{padding:8px 0;border-top:1px solid var(--line)}
 .fl li span{display:block;font-size:13px;color:var(--muted)}
@@ -80,6 +80,13 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 .form input{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .form label{font-size:13px;color:var(--muted)}
 .msg{font-size:14px;color:var(--warn)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--surface);border:0;padding:10px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.xrow{display:grid;grid-template-columns:1fr 70px auto;gap:10px;align-items:center;padding:9px 0;border:0;border-top:1px solid var(--line);width:100%;background:none;text-align:left}
+.xrow b{font-weight:600;font-size:14px;display:block}
+.xrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl{display:block;font-size:12px;font-weight:600}.dl.up{color:var(--good)}.dl.dn{color:var(--warn)}.dl.eq{color:var(--muted)}
 .hbtn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px}
 #acoes{gap:6px}
 /* tema seda: 60% cinza seda (fundo e cartoes), 30% vinho bordo (topo, abas, botoes, titulos), 10% amarelo mel (destaques) */
@@ -269,11 +276,44 @@ function salvar(key){const p=key.split('-'),ei=+p[0],si=+p[1],e=FICHA[cur].ex[ei
 function nome(id){return NOMES[id]||('Exercício '+id)}
 function exIds(){const s=[];LETRAS.forEach(function(l){FICHA[l].ex.forEach(function(e){if(s.indexOf(e.id)<0)s.push(e.id)})});logs.forEach(function(x){if(s.indexOf(x.ex)<0)s.push(x.ex)});
   return s.sort(function(a,b){return nome(a).localeCompare(nome(b),'pt')})}
-function rEvo(){const ns=exIds();if(!ns.length){rHome();return}
+let evoModo='semana';
+function p2(n){return String(n).padStart(2,'0')}
+function addDias(k,n){const p=k.split('-'),d=new Date(+p[0],p[1]-1,+p[2]);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function semana(k){const p=k.split('-'),d=new Date(+p[0],p[1]-1,+p[2]);return addDias(k,-((d.getDay()+6)%7))}
+function semanas(){const W={};logs.forEach(function(x){if(x.tipo==='aq')return;const k=semana(x.data);const w=W[k]||(W[k]={k:k,vol:0,series:0,dias:{},ex:{}});
+  w.vol+=x.peso*x.reps;w.series++;w.dias[x.data]=1;const e=w.ex[x.ex];if(!e||x.peso>e.peso||(x.peso===e.peso&&x.reps>e.reps))w.ex[x.ex]={peso:x.peso,reps:x.reps}});
+  return Object.keys(W).sort().map(function(k){return W[k]})}
+function fVol(v){return v>=1000?num(Math.round(v/100)/10)+' t':num(Math.round(v))+' kg'}
+function delta(a,b){const d=Math.round((a-b)*100)/100;return d>0?'<span class="dl up">▲ +'+num(d)+' kg</span>':(d<0?'<span class="dl dn">▼ '+num(d)+' kg</span>':'<span class="dl eq">= igual</span>')}
+function spark(vs){if(vs.length<2)return '<span></span>';const W=70,H=24,mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),X=function(i){return 3+i*(W-6)/(vs.length-1)},Y=function(v){return mx===mn?H/2:3+(mx-v)*(H-6)/(mx-mn)};
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="70" height="24" aria-hidden="true"><path d="'+vs.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="'+X(vs.length-1).toFixed(1)+'" cy="'+Y(vs[vs.length-1]).toFixed(1)+'" r="2.5" fill="var(--accent)"/></svg>'}
+function barras(ws){const W=320,H=170,l=6,r=6,t=22,b=24,n=ws.length,bw=(W-l-r)/n,mx=Math.max.apply(null,ws.map(function(w){return w.vol}))||1;
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Volume de treino por semana"><line x1="'+l+'" x2="'+(W-r)+'" y1="'+(H-b)+'" y2="'+(H-b)+'" stroke="var(--line)"/>'+
+   ws.map(function(w,i){const h=(H-t-b)*w.vol/mx,x=l+i*bw+bw*0.15,wd=bw*0.7,y=H-b-h,c=x+wd/2;
+    return (w.vol?'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+wd.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="var(--accent)" opacity="'+(i===n-1?1:.45)+'"/><text x="'+c.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle">'+fVol(w.vol).replace(' kg','')+'</text>':'')+
+     '<text x="'+c.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+br(w.k)+'</text>'}).join('')+'</svg>'}
+function rSemanal(seg){const ws=semanas();
+  if(!ws.length){main.innerHTML=seg+'<div class="card"><b>Sem registros ainda.</b><div class="sub">Salve séries na aba Treino. O relatório compara cada semana, de segunda a domingo, com a anterior.</div></div>';return}
+  const map={};ws.forEach(function(w){map[w.k]=w});const atual=semana(hoje()),fim=atual>ws[ws.length-1].k?atual:ws[ws.length-1].k,all=[];
+  for(let k=ws[0].k;k<=fim;k=addDias(k,7))all.push(map[k]||{k:k,vol:0,series:0,dias:{},ex:{}});
+  const c=all[all.length-1],a=all.length>1?all[all.length-2]:null,nd=function(w){return Object.keys(w.dias).length};
+  const tile=function(v,rot,ant){return '<div class="stat"><b>'+v+'</b><span>'+rot+'<br>'+(a?'Anterior: '+ant:'Primeira semana')+'</span></div>'};
+  let html=seg+'<div class="sub">Semana de '+br(c.k)+' a '+br(addDias(c.k,6))+'. Aquecimento não entra nas contas.</div>'+
+   '<div class="stats">'+tile(nd(c),'Treinos',a?nd(a):'')+tile(c.series,'Séries',a?a.series:'')+tile(fVol(c.vol),'Volume',a?fVol(a.vol):'')+'</div>'+
+   '<div class="card"><h3>Volume por semana</h3><div class="sub">Soma de carga × repetições, últimas '+Math.min(8,all.length)+' semanas. Valores sem unidade estão em kg.</div>'+barras(all.slice(-8))+'</div>';
+  const ids=exIds().filter(function(id){return ws.some(function(w){return w.ex[id]})});
+  html+='<div class="card"><h3>Carga por exercício</h3><div class="sub">Maior carga da última semana com registro, comparada com a semana anterior em que o exercício foi feito. Toque para ver o detalhe.</div>'+
+   ids.map(function(id){const h=ws.filter(function(w){return w.ex[id]}),u=h[h.length-1],p=h.length>1?h[h.length-2]:null;
+    return '<button type="button" class="xrow" data-ex="'+id+'"><span><b>'+esc(nome(id))+'</b><span class="sub">Semana de '+br(u.k)+', '+h.length+(h.length>1?' semanas':' semana')+'</span></span>'+spark(h.map(function(w){return w.ex[id].peso}))+
+     '<span class="v">'+num(u.ex[id].peso)+' kg × '+u.ex[id].reps+(p?delta(u.ex[id].peso,p.ex[id].peso):'<span class="dl eq">primeira semana</span>')+'</span></button>'}).join('')+'</div>';
+  main.innerHTML=html}
+function rEvo(){const seg='<h2>Evolução</h2><div class="seg"><button type="button" data-modo="semana" aria-pressed="'+(evoModo==='semana')+'">Semana a semana</button><button type="button" data-modo="ex" aria-pressed="'+(evoModo==='ex')+'">Por exercício</button></div>';
+  if(evoModo==='semana')rSemanal(seg);else rPorEx(seg)}
+function rPorEx(seg){const ns=exIds();if(!ns.length){rHome();return}
   if(!selEx||ns.indexOf(selEx)<0){const com=ns.filter(function(n){return logs.some(function(x){return x.ex===n})});selEx=com[0]||ns[0]}
   const rs=logs.filter(function(x){return x.ex===selEx&&x.tipo!=='aq'});const dias={};
   rs.forEach(function(x){(dias[x.data]=dias[x.data]||[]).push(x)});const ds=Object.keys(dias).sort();
-  let html='<h2>Evolução de carga</h2><label class="sub" for="sel-ex">Exercício</label><select id="sel-ex">'+ns.map(function(n){return '<option value="'+n+'"'+(n===selEx?' selected':'')+'>'+esc(nome(n))+'</option>'}).join('')+'</select>';
+  let html=seg+'<label class="sub" for="sel-ex">Exercício</label><select id="sel-ex">'+ns.map(function(n){return '<option value="'+n+'"'+(n===selEx?' selected':'')+'>'+esc(nome(n))+'</option>'}).join('')+'</select>';
   if(!ds.length){main.innerHTML=html+'<div class="card"><b>Sem registros deste exercício ainda.</b><div class="sub">Salve séries na aba Treino e a curva de carga aparece aqui. Séries de aquecimento não entram na conta.</div></div>';return}
   const pts=ds.map(function(d){return {d:d,v:Math.max.apply(null,dias[d].map(function(x){return x.peso}))}});
   let rec=rs[0];rs.forEach(function(x){if(x.peso>rec.peso||(x.peso===rec.peso&&x.reps>rec.reps))rec=x});
@@ -281,7 +321,10 @@ function rEvo(){const ns=exIds();if(!ns.length){rHome();return}
   html+='<div class="stats"><div class="stat"><b>'+num(rec.peso)+' kg</b><span>Recorde, '+rec.reps+' reps em '+br(rec.data)+'</span></div>'+
    '<div class="stat"><b>'+num(ult.v)+' kg</b><span>Maior carga no último treino</span></div>'+
    '<div class="stat"><b>'+(dif>0?'+':'')+num(dif)+' kg</b><span>Desde '+br(pri.d)+', '+ds.length+(ds.length>1?' treinos':' treino')+'</span></div></div>'+
-   '<div class="card">'+chart(pts)+'</div><div class="card"><h3>Últimos treinos</h3>'+
+   '<div class="card"><h3>Carga por treino</h3>'+chart(pts)+'</div>'+
+   (function(){const h=semanas().filter(function(w){return w.ex[selEx]});return '<div class="card"><h3>Semana a semana</h3>'+h.slice(-8).reverse().map(function(w){const i=h.indexOf(w),p=i>0?h[i-1]:null;
+     return '<div class="hist"><span>Sem. '+br(w.k)+'</span><span>'+num(w.ex[selEx].peso)+' kg × '+w.ex[selEx].reps+(p?delta(w.ex[selEx].peso,p.ex[selEx].peso):'')+'</span></div>'}).join('')+'</div>'})()+
+   '<div class="card"><h3>Últimos treinos</h3>'+
    ds.slice(-6).reverse().map(function(d){return '<div class="hist"><span>'+br(d)+'</span><span>'+dias[d].sort(function(a,b){return a.si-b.si}).map(function(x){return num(x.peso)+' × '+x.reps}).join(', ')+'</span></div>'}).join('')+'</div>';
   main.innerHTML=html}
 function chart(pts){const W=320,H=160,l=40,r=14,t=14,b=24;let mn=Math.min.apply(null,pts.map(function(p){return p.v})),mx=Math.max.apply(null,pts.map(function(p){return p.v}));
@@ -342,6 +385,8 @@ main.addEventListener('click',function(ev){const m=ev.target.closest('[data-m]')
   if(ev.target.closest('[data-sair]')){sair();return}
   if(ev.target.closest('[data-trocar]')){trocar();return}
   const pe=ev.target.closest('[data-pessoa]');if(pe){escolher(pe.dataset.pessoa);return}
+  const md=ev.target.closest('[data-modo]');if(md){evoModo=md.dataset.modo;rEvo();return}
+  const xr=ev.target.closest('[data-ex]');if(xr){selEx=+xr.dataset.ex;evoModo='ex';rEvo();window.scrollTo(0,0);return}
   const k=ev.target.closest('[data-ok]');if(k)salvar(k.dataset.ok)});
 document.getElementById('acoes').addEventListener('click',function(ev){if(ev.target.closest('[data-sair]')){sair();return}const pe=ev.target.closest('[data-pessoa]');if(pe)escolher(pe.dataset.pessoa)});
 main.addEventListener('submit',function(ev){ev.preventDefault();if(ev.target.id==='flogin')entrar(modoLogin)});
