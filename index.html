@@ -80,6 +80,22 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 .form input{padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .form label{font-size:13px;color:var(--muted)}
 .msg{font-size:14px;color:var(--warn)}
+/* tema seda: 60% cinza seda (fundo e cartoes), 30% vinho bordo (topo, abas, botoes, titulos), 10% amarelo mel (destaques) */
+:root[data-tema="seda"]{--bg:#e3e1de;--surface:#f1f0ee;--ink:#2b2226;--muted:#695f63;--line:#cdc9c5;--accent:#6b1d2e;--accent-ink:#ffffff;--good:#8a5f00;--warn:#8a5f00;--mel:#e2a72b;color-scheme:light}
+[data-tema="seda"] header.top{background:var(--accent);color:#fff;margin:0 -16px 4px;padding:20px 16px 16px}
+[data-tema="seda"] header.top .sub{color:#ead9dd}
+[data-tema="seda"] header.top .pill{border-color:var(--mel);color:var(--mel)}
+[data-tema="seda"] h2,[data-tema="seda"] h3{color:var(--accent)}
+[data-tema="seda"] nav.tabs{background:var(--accent);border-top-color:var(--accent)}
+[data-tema="seda"] nav.tabs button{color:#e3ccd1}
+[data-tema="seda"] nav.tabs button[aria-current="page"]{color:var(--mel);border-top-color:var(--mel)}
+[data-tema="seda"] .pill.next{background:var(--mel);border-color:var(--mel);color:var(--ink)}
+[data-tema="seda"] .prog i{background:var(--mel)}
+[data-tema="seda"] .row.done .ok{background:var(--mel);border-color:var(--mel);color:var(--ink)}
+[data-tema="seda"] .row.done input{border-color:var(--mel)}
+[data-tema="seda"] #timer{background:var(--accent);color:#fff;border-bottom:1px solid #8a3a4b}
+[data-tema="seda"] #timer.fim{background:var(--mel);color:var(--ink)}
+[data-tema="seda"] :focus-visible{outline-color:var(--mel)}
 </style>
 </head>
 <body>
@@ -110,14 +126,14 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 /* ---------- Supabase ---------- */
 const SB='https://zaizbalqnwgmfsonzuvu.supabase.co',KEY='sb_publishable_fNUkKAqSCmDu63d37pW9Yg_Qcox5KOt';
 const LS={get:function(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),PESSOAS=[];
+let sess=LS.get('td-sess',null),FICHA=LS.get('td-ficha',{}),NOMES=LS.get('td-nomes',{}),logs=LS.get('td-logs',[]),fila=LS.get('td-fila',[]),perfil=LS.get('td-perfil',null),tema=LS.get('td-tema',''),PESSOAS=[];
 let LETRAS=Object.keys(FICHA),online=false,carregando=false;
 const TIPO={aq:'Aquecimento',rec:'Reconhecimento',val:'Válida',reg:'Série'};
 
 async function authCall(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(function(){return {}});if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('Erro '+r.status));e.status=r.status;throw e}return j}
 function setSess(j){sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,email:j.user?j.user.email:(sess?sess.email:'')};LS.set('td-sess',sess)}
-function sair(){sess=null;logs=[];fila=[];perfil=null;FICHA={};LETRAS=[];LS.del('td-sess');LS.del('td-logs');LS.del('td-fila');LS.del('td-perfil');LS.del('td-ficha');cur=null;view='treino';render()}
+function sair(){sess=null;logs=[];fila=[];perfil=null;FICHA={};LETRAS=[];LS.del('td-sess');LS.del('td-logs');LS.del('td-fila');LS.del('td-perfil');LS.del('td-ficha');LS.del('td-tema');tema='';cur=null;view='treino';render()}
 let refreshing=null;
 async function token(){if(!sess)throw new Error('sem sessão');
   if(Date.now()>sess.exp){if(!refreshing)refreshing=authCall('token?grant_type=refresh_token',{refresh_token:sess.rt}).then(setSess).finally(function(){refreshing=null});
@@ -135,7 +151,8 @@ async function carregar(){if(carregando||!sess)return;carregando=true;status();
     const pf=await api('GET','perfis?select=pessoa');
     if(!pf.length){PESSOAS=(await api('GET','fichas?select=pessoa&ativa=eq.true&order=id')).map(function(f){return f.pessoa});perfil=null;LS.del('td-perfil');online=true;carregando=false;status();return}
     perfil=pf[0].pessoa;LS.set('td-perfil',perfil);
-    const tr=await api('GET','treinos?select=letra,nome,ordem,fichas!inner(ativa,pessoa),treino_exercicios(ordem,video_url,exercicios(id,nome,video_url),series_plano(ordem,tipo,reps_alvo,nota,tecnica,descanso_seg))&fichas.ativa=eq.true&fichas.pessoa=eq.'+encodeURIComponent(perfil)+'&order=ordem');
+    const tr=await api('GET','treinos?select=letra,nome,ordem,fichas!inner(ativa,pessoa,tema),treino_exercicios(ordem,video_url,exercicios(id,nome,video_url),series_plano(ordem,tipo,reps_alvo,nota,tecnica,descanso_seg))&fichas.ativa=eq.true&fichas.pessoa=eq.'+encodeURIComponent(perfil)+'&order=ordem');
+    tema=(tr[0]&&tr[0].fichas&&tr[0].fichas.tema)||'';LS.set('td-tema',tema);
     const F={};tr.forEach(function(t){F[t.letra]={nome:t.nome,ex:t.treino_exercicios.sort(ord).map(function(te){return {id:te.exercicios.id,nome:te.exercicios.nome,video:te.video_url||te.exercicios.video_url||'',
       series:te.series_plano.sort(ord).map(function(s){return {t:s.tipo,reps:s.reps_alvo,nota:s.nota||'',tec:s.tecnica||'',d:s.descanso_seg}})}})}});
     FICHA=F;LETRAS=Object.keys(F);LS.set('td-ficha',F);
@@ -188,7 +205,7 @@ function rPerfil(){main.innerHTML='<h2>Quem está treinando?</h2>'+(PESSOAS.leng
   '<div class="card"><b>'+(carregando?'Carregando as fichas...':'Sem conexão.')+'</b><div class="sub">'+(carregando?'':'É preciso internet para escolher a ficha.')+'</div></div>')+
   '<div class="msg" id="pmsg"></div>'}
 async function escolher(p){const m=document.getElementById('pmsg');m.textContent='Aguarde...';
-  try{await api('POST','perfis?on_conflict=user_id',{pessoa:p},'resolution=merge-duplicates,return=minimal');perfil=p;LS.set('td-perfil',p);FICHA={};LETRAS=[];LS.del('td-ficha');cur=null;view='treino';render();await carregar();render()}
+  try{await api('POST','perfis?on_conflict=user_id',{pessoa:p},'resolution=merge-duplicates,return=minimal');perfil=p;LS.set('td-perfil',p);tema='';FICHA={};LETRAS=[];LS.del('td-ficha');cur=null;view='treino';render();await carregar();render()}
   catch(e){m.textContent='Não foi possível salvar a escolha. Confira a conexão e tente de novo.'}}
 async function trocar(){try{PESSOAS=(await api('GET','fichas?select=pessoa&ativa=eq.true&order=id')).map(function(f){return f.pessoa});perfil=null;cur=null;render()}catch(e){}}
 
@@ -291,7 +308,8 @@ function tick(){const r=Math.max(0,Math.ceil((tEnd-Date.now())/1000));tc.textCon
 tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(b)timer(+b.dataset.t)});
 
 /* ---------- Navegação ---------- */
-function render(){status();document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+function render(){status();const tm=sess&&perfil?tema:'';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':'#1f44d1';document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
   if(!perfil){timer(0);rPerfil();return}
   if(cur&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
