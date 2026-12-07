@@ -96,48 +96,48 @@ nav.tabs button[aria-current="page"]{color:var(--accent);border-top-color:var(--
 .del{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin-left:8px;color:var(--muted)}
 .hbtn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px}
 #acoes{gap:6px}
-/* tema seda: 60% cinza seda (fundo e cartoes), 30% vinho bordo (topo, abas, botoes, titulos), 10% amarelo mel (destaques) */
-:root[data-tema="seda"]{--bg:#e3e1de;--surface:#f1f0ee;--ink:#2b2226;--muted:#695f63;--line:#cdc9c5;--accent:#6b1d2e;--accent-ink:#ffffff;--good:#8a5f00;--warn:#8a5f00;--mel:#e2a72b;color-scheme:light}
-[data-tema="seda"] header.top{background:var(--accent);color:#fff;margin:0 -16px 4px;padding:20px 16px 16px}
-[data-tema="seda"] header.top .sub{color:#ead9dd}
-[data-tema="seda"] header.top .pill{border-color:var(--mel);color:var(--mel)}
-[data-tema="seda"] .hbtn{border-color:#c9a0aa;color:#fff}
+/* tema seda (esposa): 60% branco frasco (fundo e cartoes), 30% verde vetiver (topo, abas, titulos, cronometro), 10% rosa peonia (destaques) */
+:root[data-tema="seda"]{--bg:#dcd9d4;--surface:#ebe9e5;--ink:#252a20;--muted:#5d6356;--line:#c4c1ba;--accent:#414838;--accent-ink:#f3f1ec;--good:#a8395a;--warn:#a8395a;--mel:#ca5570;color-scheme:light}
+[data-tema="seda"] header.top{background:var(--accent);color:#f3f1ec;margin:0 -16px 4px;padding:20px 16px 16px}
+[data-tema="seda"] header.top .sub{color:#d3d6cc}
+[data-tema="seda"] header.top .pill{border-color:var(--mel);color:#f6cdd8}
+[data-tema="seda"] .hbtn{border-color:#8b927f;color:#f3f1ec}
 [data-tema="seda"] h2,[data-tema="seda"] h3{color:var(--accent)}
 [data-tema="seda"] nav.tabs{background:var(--accent);border-top-color:var(--accent)}
-[data-tema="seda"] nav.tabs button{color:#e3ccd1}
-[data-tema="seda"] nav.tabs button[aria-current="page"]{color:var(--mel);border-top-color:var(--mel)}
-[data-tema="seda"] .pill.next{background:var(--mel);border-color:var(--mel);color:var(--ink)}
+[data-tema="seda"] nav.tabs button{color:#c9cdc1}
+[data-tema="seda"] nav.tabs button[aria-current="page"]{color:#f6b9c9;border-top-color:var(--mel)}
+[data-tema="seda"] .pill.next{background:var(--mel);border-color:var(--mel);color:#fff}
 [data-tema="seda"] .prog i{background:var(--mel)}
-[data-tema="seda"] .row.done .ok{background:var(--mel);border-color:var(--mel);color:var(--ink)}
+[data-tema="seda"] .row.done .ok{background:var(--mel);border-color:var(--mel);color:#fff}
 [data-tema="seda"] .row.done input{border-color:var(--mel)}
-[data-tema="seda"] #timer{background:var(--accent);color:#fff;border-bottom:1px solid #8a3a4b}
-[data-tema="seda"] #timer.fim{background:var(--mel);color:var(--ink)}
+[data-tema="seda"] #timer{background:var(--accent);color:#f3f1ec;border-bottom:1px solid #5a6250}
+[data-tema="seda"] #timer.fim{background:var(--mel);color:#fff}
 [data-tema="seda"] :focus-visible{outline-color:var(--mel)}
-/* tema obra: 60% betume fosco (fundo e cartoes), 30% cinza reboco (topo, abas, cronometro, textos de apoio), 10% laranja capacete (destaques) */
-:root[data-tema="obra"]{--bg:#1d1a18;--surface:#282422;--ink:#ebe8e3;--muted:#b8b3ab;--line:#4a4541;--accent:#f26a1b;--accent-ink:#1d1a18;--good:#f26a1b;--warn:#ffb27a;--reboco:#b8b3ab;--betume:#1d1a18;color-scheme:dark}
+/* tema obra (Douglas): 60% indigo noturno (fundo e cartoes), 30% pessego claro (topo, abas, cronometro, textos de apoio), 10% ciano eletrico (destaques) */
+:root[data-tema="obra"]{--bg:#2c2a51;--surface:#383563;--ink:#f6ece2;--muted:#dcc6b3;--line:#4c4880;--accent:#57bef9;--accent-ink:#17153a;--good:#57bef9;--warn:#f2d3b6;--reboco:#f2d3b6;--betume:#221f45;color-scheme:dark}
 [data-tema="obra"] header.top{background:var(--reboco);color:var(--betume);margin:0 -16px 4px;padding:20px 16px 16px}
-[data-tema="obra"] header.top .sub{color:#3d3835}
+[data-tema="obra"] header.top .sub{color:#4a4468}
 [data-tema="obra"] header.top .pill{border-color:var(--betume);color:var(--betume)}
-[data-tema="obra"] .hbtn{border-color:#5c5651;color:var(--betume)}
+[data-tema="obra"] .hbtn{border-color:#6a6388;color:var(--betume)}
 [data-tema="obra"] nav.tabs{background:var(--reboco);border-top-color:var(--reboco)}
-[data-tema="obra"] nav.tabs button{color:#4f4945}
-[data-tema="obra"] nav.tabs button[aria-current="page"]{color:var(--betume);border-top-color:var(--accent)}
+[data-tema="obra"] nav.tabs button{color:#6a6388}
+[data-tema="obra"] nav.tabs button[aria-current="page"]{color:var(--betume);border-top-color:var(--betume)}
 [data-tema="obra"] .row.done .ok{color:var(--betume)}
 [data-tema="obra"] .pill.run{border-color:var(--accent);color:var(--accent)}
 [data-tema="obra"] #timer{background:var(--reboco);color:var(--betume)}
 [data-tema="obra"] #timer.fim{background:var(--accent);color:var(--betume)}
-/* tema entrada (login e escolha de ficha): 50% linho cru (fundo e cartoes), 30% azul vitrola (topo, titulos, contornos), 20% coral agulha (botao principal, faixa, destaques) */
-:root[data-tema="entrada"]{--bg:#eae1d0;--surface:#f4eee2;--ink:#22384a;--muted:#5b6a75;--line:#d2c7b2;--accent:#2b5876;--accent-ink:#ffffff;--good:#2b5876;--warn:#b0402c;--coral:#ef6f5b;color-scheme:light}
-[data-tema="entrada"] header.top{background:var(--accent);color:#fff;margin:0 -16px 4px;padding:40px 16px 30px;border-bottom:10px solid var(--coral)}
-[data-tema="entrada"] header.top .sub{color:#d6e1e9}
-[data-tema="entrada"] header.top .pill{border-color:var(--coral);color:#fff}
-[data-tema="entrada"] .hbtn{border-color:#9db4c4;color:#fff}
-[data-tema="entrada"] h2,[data-tema="entrada"] h3{color:var(--accent)}
-[data-tema="entrada"] .btn.pri{background:var(--coral);border-color:var(--coral);color:var(--ink)}
-[data-tema="entrada"] .btn{border-color:var(--accent);color:var(--accent)}
-[data-tema="entrada"] .letra{color:var(--coral)}
-[data-tema="entrada"] .form input{border-color:#b9c6cf;background:#fbf8f1}
-[data-tema="entrada"] :focus-visible{outline-color:var(--coral)}
+/* tema entrada (login e escolha de ficha): 60% grafite carvao #1C1F22, 30% branco polar #EDF0EE (topo, cartao do formulario), 10% verde esmeralda #10B26C (botao principal, faixa, destaques) */
+:root[data-tema="entrada"]{--bg:#1c1f22;--surface:#edf0ee;--ink:#1c1f22;--muted:#565d60;--line:#c9cfcc;--accent:#10b26c;--accent-ink:#06170f;--good:#0b7d4c;--warn:#b0402c;color-scheme:dark}
+[data-tema="entrada"] header.top{color:#edf0ee;padding:40px 0 22px;border-bottom:4px solid var(--accent)}
+[data-tema="entrada"] header.top .sub{color:#aab1ae}
+[data-tema="entrada"] header.top .pill{border-color:var(--accent);color:#edf0ee}
+[data-tema="entrada"] .hbtn{border-color:#555c60;color:#edf0ee}
+[data-tema="entrada"] h2{color:#edf0ee}
+[data-tema="entrada"] .btn{background:transparent;border-color:#1c1f22;color:#1c1f22}
+[data-tema="entrada"] .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+[data-tema="entrada"] .form input{background:#fff;border-color:#b8bfbc;color:#1c1f22;color-scheme:light}
+[data-tema="entrada"] .msg{color:#8f2f1e}
+[data-tema="entrada"] #pmsg{color:#f0a394}
 </style>
 </head>
 <body>
@@ -420,7 +420,7 @@ tb.addEventListener('click',function(ev){const b=ev.target.closest('button');if(
 /* ---------- Navegação ---------- */
 function render(){status();const tm=sess&&perfil?tema:'entrada';if(tm)document.documentElement.dataset.tema=tm;else delete document.documentElement.dataset.tema;
   document.getElementById('acoes').innerHTML=!sess?'':(perfil?PESSOAS.filter(function(x){return x!==perfil}).map(function(x){return '<button type="button" class="hbtn" data-pessoa="'+esc(x)+'">Treino '+esc(x)+'</button>'}).join(''):'')+'<button type="button" class="hbtn" data-sair="1">Sair</button>';
-  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#6b1d2e':(tm==='obra'?'#b8b3ab':(tm==='entrada'?'#2b5876':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=tm==='seda'?'#414838':(tm==='obra'?'#f2d3b6':(tm==='entrada'?'#1c1f22':'#1f44d1'));document.getElementById('tit').textContent=sess&&perfil?'Treino '+perfil:'Treino';nav.hidden=!sess||!perfil;if(!sess){timer(0);rLogin();return}
   if(!perfil){timer(0);rPerfil();return}
   if(cur&&!FICHA[cur])cur=null;
   nav.querySelectorAll('button').forEach(function(b){if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
