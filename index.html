@@ -99,6 +99,7 @@ ul.itens{margin:8px 0;padding-left:18px;font-size:14px}
 ul.itens li{padding:2px 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .acts input{flex:1;min-width:140px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.tcard .letra.cardio{color:#e0102a}
 .hbtn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px}
 #acoes{gap:6px}
 /* tema seda (esposa): 60% branco frasco (fundo e cartoes), 30% verde vetiver (topo, abas, titulos, cronometro), 10% rosa peonia (destaques) */
@@ -284,7 +285,7 @@ function rHome(){if(!LETRAS.length){main.innerHTML='<div class="card"><b>'+(carr
     '<span class="meta"><span class="sub">'+t.ex.length+' exercícios, '+total(l)+' séries</span>'+
     (f?'<span class="pill run">Hoje: '+f+' de '+total(l)+'</span>':(l===px?'<span class="pill next">Próximo</span>':''))+
     '<span class="sub">'+(d?'Último: '+br(d):'Ainda sem registro')+'</span></span></span></button>'}).join('')+
-   (function(){const u=cardios.length?cardios[cardios.length-1]:null;return '<button type="button" class="card tcard" data-cardio="1"><span class="letra">♥\uFE0E</span><span><h3>Cardio</h3><span class="meta"><span class="sub">Bike, escada ou esteira</span><span class="sub">'+(u?'Último: '+br(u.data)+', '+esc(u.tipo)+', '+u.realizado_min+' min':'Ainda sem registro')+'</span></span></span></button>'})()}
+   (function(){const u=cardios.length?cardios[cardios.length-1]:null;return '<button type="button" class="card tcard" data-cardio="1"><span class="letra cardio">♥\uFE0E</span><span><h3>Cardio</h3><span class="meta"><span class="sub">Bike, escada ou esteira</span><span class="sub">'+(u?'Último: '+br(u.data)+', '+esc(u.tipo)+', '+u.realizado_min+' min':'Ainda sem registro')+'</span></span></span></button>'})()}
 
 function rSessao(){const t=FICHA[cur],h=hoje();
   let html='<div class="bar"><button type="button" class="btn" data-back="1">Voltar</button><span class="sub" id="pg"></span></div>'+
